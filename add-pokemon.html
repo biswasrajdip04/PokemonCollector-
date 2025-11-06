@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Pokemon - Pokemon Card Collection</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+
+        .btn-submit {
+            background-color: #4a90e2;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #357abd;
+        }
+
+        .type-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .type-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Add New Pokemon</h1>
+        
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html" class="nav-link">All Collections</a></li>
+                <li class="nav-item"><a href="my-collection.html" class="nav-link">My Collection</a></li>
+                <li class="nav-item"><a href="wishlist.html" class="nav-link">Wishlist</a></li>
+                <li class="nav-item active"><a href="add-pokemon.html" class="nav-link">Add Pokemon</a></li>
+            </ul>
+        </nav>
+
+        <div class="form-container">
+            <form id="pokemon-form">
+                <div class="form-group">
+                    <label for="pokemon-name">Pokemon Name *</label>
+                    <input type="text" id="pokemon-name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Pokemon Type(s) *</label>
+                    <div class="type-checkboxes">
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="normal"> Normal
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="fire"> Fire
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="water"> Water
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="electric"> Electric
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="grass"> Grass
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="ice"> Ice
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="fighting"> Fighting
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="poison"> Poison
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="ground"> Ground
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="flying"> Flying
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="psychic"> Psychic
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="bug"> Bug
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="rock"> Rock
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="ghost"> Ghost
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="dragon"> Dragon
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="dark"> Dark
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="steel"> Steel
+                        </label>
+                        <label class="type-checkbox">
+                            <input type="checkbox" name="type" value="fairy"> Fairy
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="image-url">Image URL *</label>
+                    <input type="url" id="image-url" class="form-control" required>
+                    <img id="image-preview" class="preview-image" alt="Pokemon preview">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Height (m)</label>
+                    <input type="number" id="height" class="form-control" step="0.1" min="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" class="form-control" step="0.1" min="0.1">
+                </div>
+
+                <button type="submit" class="btn-submit">Add Pokemon</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Preview image when URL changes
+        document.getElementById('image-url').addEventListener('input', function(e) {
+            const preview = document.getElementById('image-preview');
+            if (e.target.value) {
+                preview.src = e.target.value;
+                preview.style.display = 'block';
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('pokemon-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('pokemon-name').value.trim();
+            const imageUrl = document.getElementById('image-url').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const height = parseFloat(document.getElementById('height').value) || 0;
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            
+            // Get selected types
+            const typeCheckboxes = document.querySelectorAll('input[name="type"]:checked');
+            const types = Array.from(typeCheckboxes).map(cb => cb.value);
+            
+            if (types.length === 0) {
+                alert('Please select at least one type');
+                return;
+            }
+            
+            // Create new Pokemon object
+            const newPokemon = {
+                id: 'custom-' + Date.now(), // Generate unique ID
+                name: name,
+                sprites: {
+                    front_default: imageUrl
+                },
+                types: types.map(type => ({
+                    type: {
+                        name: type
+                    }
+                })),
+                height: height * 10, // Convert to decimeters for consistency with PokeAPI
+                weight: weight * 10, // Convert to hectograms for consistency with PokeAPI
+                description: description || 'A custom Pokemon created by a trainer.'
+            };
+            
+            // Save to local storage
+            let customPokemon = JSON.parse(localStorage.getItem('customPokemon') || '[]');
+            customPokemon.push(newPokemon);
+            localStorage.setItem('customPokemon', JSON.stringify(customPokemon));
+            
+            // Show success message
+            alert(`${name} has been added to your collection!`);
+            
+            // Reset form
+            this.reset();
+            document.getElementById('image-preview').style.display = 'none';
+            
+            // Redirect to collection page
+            window.location.href = 'my-collection.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Card Collection</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Pokemon Card Collection</h1>
+        
+        <!-- Navigation Bar -->
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li class="nav-item active"><a href="index.html" class="nav-link">All Collections</a></li>
+                <li class="nav-item"><a href="my-collection.html" class="nav-link">My Collection</a></li>
+                <li class="nav-item"><a href="wishlist.html" class="nav-link">Wishlist</a></li>
+                <li class="nav-item"><a href="add-pokemon.html" class="nav-link">Add Pokemon</a></li>
+            </ul>
+        </nav>
+        
+        <!-- Filter and View Controls -->
+        <div class="filter-controls">
+            <div class="filter-group">
+                <label for="type-filter">Filter by Type:</label>
+                <select id="type-filter" class="filter-select">
+                    <option value="all">All Types</option>
+                    <option value="normal">Normal</option>
+                    <option value="fire">Fire</option>
+                    <option value="water">Water</option>
+                    <option value="electric">Electric</option>
+                    <option value="grass">Grass</option>
+                    <option value="ice">Ice</option>
+                    <option value="fighting">Fighting</option>
+                    <option value="poison">Poison</option>
+                    <option value="ground">Ground</option>
+                    <option value="flying">Flying</option>
+                    <option value="psychic">Psychic</option>
+                    <option value="bug">Bug</option>
+                    <option value="rock">Rock</option>
+                    <option value="ghost">Ghost</option>
+                    <option value="dragon">Dragon</option>
+                    <option value="dark">Dark</option>
+                    <option value="steel">Steel</option>
+                    <option value="fairy">Fairy</option>
+                </select>
+            </div>
+            
+            <div class="view-toggles">
+                <button id="grid-view" class="view-toggle active" title="Grid View">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                </button>
+                <button id="list-view" class="view-toggle" title="List View">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <rect x="4" y="6" width="16" height="2" rx="1"/>
+                        <rect x="4" y="11" width="16" height="2" rx="1"/>
+                        <rect x="4" y="16" width="16" height="2" rx="1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading Pokémon...</p>
+        </div>
+        
+        <div id="error-message" class="error-message" style="display: none;">
+            <p>Failed to load Pokémon data. Please try again later.</p>
+        </div>
+        
+        <div id="pokemon-grid" class="pokemon-grid">
+            <!-- Pokemon cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Pokemon Details Modal -->
+    <div id="pokemon-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-pokemon-name" class="modal-title">Pokémon Name</h2>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-content">
+                    <!-- Modal content will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

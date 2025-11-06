@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Pokémon Collection</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .collection-intro {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        .collection-intro h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .collection-intro p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Pokémon Collection</h1>
+        
+        <!-- Navigation Bar -->
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html" class="nav-link">All Collections</a></li>
+                <li class="nav-item active"><a href="my-collection.html" class="nav-link">My Collection</a></li>
+                <li class="nav-item"><a href="wishlist.html" class="nav-link">Wishlist</a></li>
+                <li class="nav-item"><a href="add-pokemon.html" class="nav-link">Add Pokemon</a></li>
+            </ul>
+        </nav>
+
+        <div class="collection-intro">
+            <h2>My Favorite Pokémon</h2>
+            <p>Here are some of my favorite Pokémon that I've collected on my journey!</p>
+        </div>
+        
+        <div class="collection-stats">
+            <p>Displaying <span id="collection-count">0</span> out of 12 collection slots used</p>
+        </div>
+        <div id="pokemon-grid" class="pokemon-grid">
+            <!-- Pre-selected Pokémon cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Pokemon Details Modal -->
+    <div id="pokemon-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-pokemon-name" class="modal-title">Pokémon Name</h2>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-content">
+                    <!-- Modal content will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // A curated selection of Pokémon for the collection
+        const collectionPokemonIds = [
+            25,     // Pikachu
+            6,      // Charizard
+            3,      // Venusaur
+            9,      // Blastoise
+            12,     // Butterfree
+            25,     // Pikachu (duplicate for demonstration, you can remove)
+            26,     // Raichu
+            35,     // Clefairy
+            36,     // Clefable
+            39,     // Jigglypuff
+            40,     // Wigglytuff
+            150,    // Mewtwo
+            151     // Mew
+        ];
+        
+        const MAX_COLLECTION_SIZE = 12;
+        const pokemonGrid = document.getElementById('pokemon-grid');
+        const loadingElement = document.createElement('div');
+        loadingElement.id = 'loading';
+        loadingElement.textContent = 'Loading Pokémon...';
+        document.querySelector('.container').appendChild(loadingElement);
+        const collectionCount = document.getElementById('collection-count');
+
+        // Fetch and display the collection
+        async function fetchCollection() {
+            try {
+                loadingElement.style.display = 'block';
+                
+                // Ensure we don't exceed the maximum collection size
+                const limitedIds = collectionPokemonIds.slice(0, MAX_COLLECTION_SIZE);
+                
+                const pokemonPromises = limitedIds.map(id => 
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${id}`).then(res => res.json())
+                );
+                
+                const pokemonData = await Promise.all(pokemonPromises);
+                displayPokemon(pokemonData);
+                
+                // Update the collection count
+                updateCollectionCount(pokemonData.length);
+            } catch (error) {
+                console.error('Error fetching Pokémon data:', error);
+                const errorElement = document.createElement('div');
+                errorElement.className = 'error-message';
+                errorElement.textContent = 'Failed to load Pokémon. Please try again later.';
+                pokemonGrid.appendChild(errorElement);
+            } finally {
+                loadingElement.style.display = 'none';
+            }
+        }
+        
+        function updateCollectionCount(count) {
+            if (collectionCount) {
+                collectionCount.textContent = count;
+            }
+        }
+        
+        // Initialize the collection
+        fetchCollection();
+
+        // Recreate the createPokemonCard function from the main script
+        function createPokemonCard(pokemon) {
+            const { id, name, types, stats } = pokemon;
+            const pokemonId = String(id).padStart(3, '0');
+            const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+            
+            const card = document.createElement('div');
+            card.className = 'pokemon-card';
+            
+            const typeBadges = types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join('');
+            
+            const hp = stats.find(stat => stat.stat.name === 'hp').base_stat;
+            const attack = stats.find(stat => stat.stat.name === 'attack').base_stat;
+            const defense = stats.find(stat => stat.stat.name === 'defense').base_stat;
+            
+            const maxStat = 255;
+            const hpPercent = (hp / maxStat) * 100;
+            const attackPercent = (attack / maxStat) * 100;
+            const defensePercent = (defense / maxStat) * 100;
+            
+            card.innerHTML = `
+                <div class="card-image">
+                    <img src="${imageUrl}" alt="${name}" loading="lazy">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${name.charAt(0).toUpperCase() + name.slice(1)}</h3>
+                    <div class="card-types">
+                        ${typeBadges}
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <span class="stat-name">HP</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${hpPercent}%; background-color: #4CAF50;"></div>
+                            </div>
+                            <span class="stat-value">${hp}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-name">ATK</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${attackPercent}%; background-color: #F44336;"></div>
+                            </div>
+                            <span class="stat-value">${attack}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-name">DEF</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${defensePercent}%; background-color: #2196F3;"></div>
+                            </div>
+                            <span class="stat-value">${defense}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn view-details" data-pokemon-id="${id}">View Details</button>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handlers
+            const viewDetailsBtn = card.querySelector('.view-details');
+            viewDetailsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPokemonDetails(pokemon);
+            });
+            
+            card.addEventListener('click', () => {
+                showPokemonDetails(pokemon);
+            });
+            
+            return card;
+        }
+
+        // Modal functionality
+        const modal = document.getElementById('pokemon-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalPokemonName = document.getElementById('modal-pokemon-name');
+
+        function showPokemonDetails(pokemon) {
+            const { id, name, height, weight, types, stats, moves } = pokemon;
+            const pokemonId = String(id).padStart(3, '0');
+            const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+            
+            const heightInMeters = height / 10;
+            const heightInFeet = (heightInMeters * 3.28084).toFixed(1);
+            
+            const weightInKg = (weight / 10).toFixed(1);
+            const weightInLbs = (weight / 4.53592).toFixed(1);
+            
+            const typeBadges = types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join('');
+            
+            const statMap = {};
+            stats.forEach(stat => {
+                statMap[stat.stat.name] = stat.base_stat;
+            });
+            
+            const randomMoves = [];
+            const movesCopy = [...moves];
+            for (let i = 0; i < Math.min(5, movesCopy.length); i++) {
+                const randomIndex = Math.floor(Math.random() * movesCopy.length);
+                randomMoves.push(movesCopy[randomIndex].move.name);
+                movesCopy.splice(randomIndex, 1);
+            }
+            
+            modalPokemonName.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+            
+            modalContent.innerHTML = `
+                <div class="pokemon-details">
+                    <div class="pokemon-image">
+                        <img src="${imageUrl}" alt="${name}" loading="lazy">
+                    </div>
+                    
+                    <div class="pokemon-info">
+                        <div class="info-item">
+                            <div class="info-label">Pokédex #</div>
+                            <div class="info-value">#${pokemonId}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Type</div>
+                            <div class="info-value">${typeBadges}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Height</div>
+                            <div class="info-value">${heightInMeters} m (${heightInFeet}')</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Weight</div>
+                            <div class="info-value">${weightInKg} kg (${weightInLbs} lbs)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <h3 class="stats-title">Base Stats</h3>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.hp / 255) * 100}%; background-color: #4CAF50;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">HP</span>
+                                    <span class="stat-value">${statMap.hp}</span>
+                                </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.attack / 255) * 100}%; background-color: #F44336;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">Attack</span>
+                                    <span class="stat-value">${statMap.attack}</span>
+                                </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.defense / 255) * 100}%; background-color: #2196F3;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">Defense</span>
+                                    <span class="stat-value">${statMap.defense}</span>
+                                </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap['special-attack'] / 255) * 100}%; background-color: #9C27B0;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">Sp. Atk</span>
+                                    <span class="stat-value">${statMap['special-attack']}</span>
+                                </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap['special-defense'] / 255) * 100}%; background-color: #009688;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">Sp. Def</span>
+                                    <span class="stat-value">${statMap['special-defense']}</span>
+                                </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.speed / 255) * 100}%; background-color: #FF9800;"></div>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-name">Speed</span>
+                                    <span class="stat-value">${statMap.speed}</span>
+                                </div>
+                        </div>
+                    </div>
+                    
+                    <div class="moves-container">
+                        <h3 class="moves-title">Moves</h3>
+                        <div class="moves-list">
+                            ${randomMoves.map(move => 
+                                `<span class="move-badge">${move.replace('-', ' ')}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon Wishlist</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .wishlist-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        .wishlist-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .wishlist-header p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        .wishlist-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .wishlist-actions button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #e74c3c;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .wishlist-actions button:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        .wishlist-actions button:active {
+            transform: translateY(0);
+        }
+        .wishlist-empty {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Pokemon Wishlist</h1>
+        
+        <!-- Navigation Bar -->
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li class="nav-item"><a href="index.html" class="nav-link">All Collections</a></li>
+                <li class="nav-item"><a href="my-collection.html" class="nav-link">My Collection</a></li>
+                <li class="nav-item active"><a href="wishlist.html" class="nav-link">Wishlist</a></li>
+                <li class="nav-item"><a href="add-pokemon.html" class="nav-link">Add Pokemon</a></li>
+            </ul>
+        </nav>
+
+        <div class="wishlist-header">
+            <h2>Pokemon I Want to Catch</h2>
+            <p>These are the rare and powerful Pokemon I'm hoping to add to my collection soon!</p>
+            <div class="wishlist-actions">
+                <button id="sort-by-name">Sort by Name</button>
+                <button id="sort-by-type">Sort by Type</button>
+                <button id="shuffle">Shuffle</button>
+            </div>
+        </div>
+        
+        <div class="wishlist-stats">
+            <p>Displaying <span id="wishlist-count">0</span> out of 20 wishlist slots used</p>
+        </div>
+        <div id="pokemon-grid" class="pokemon-grid">
+            <!-- Wishlist Pokemon cards will be inserted here by JavaScript -->
+        </div>
+        
+        <div id="wishlist-empty" class="wishlist-empty" style="display: none;">
+            <p>Your wishlist is empty. Add some Pokemon to your wishlist from the All Collections page!</p>
+        </div>
+    </div>
+    
+    <!-- Pokemon Details Modal -->
+    <div id="pokemon-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-pokemon-name" class="modal-title">Pokemon Name</h2>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-content">
+                    <!-- Modal content will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // A curated selection of rare and powerful Pokemon for the wishlist
+        const wishlistPokemonIds = [
+            144, 145, 146,  // Legendary Birds
+            150, 151,       // Mewtwo and Mew
+            243, 244, 245,  // Legendary Beasts (Raikou, Entei, Suicune)
+            249, 250,       // Lugia and Ho-Oh
+            251,            // Celebi
+            377, 378, 379,  // Regis
+            380, 381,       // Latias and Latios
+            382, 383, 384,  // Weather Trio (Kyogre, Groudon, Rayquaza)
+            385, 386,       // Jirachi and Deoxys
+            480, 481, 482,  // Lake Guardians
+            483, 484, 485   // Creation Trio (Dialga, Palkia, Giratina)
+        ];
+
+        // Reuse the card creation and modal functionality
+        document.addEventListener('DOMContentLoaded', async () => {
+            const pokemonGrid = document.getElementById('pokemon-grid');
+            const emptyMessage = document.getElementById('wishlist-empty');
+            const wishlistCount = document.getElementById('wishlist-count');
+            const loadingElement = document.createElement('div');
+            loadingElement.className = 'loading';
+            loadingElement.innerHTML = `
+                <div class="spinner"></div>
+                <p>Loading your wishlist...</p>
+            `;
+            pokemonGrid.appendChild(loadingElement);
+
+            try {
+                // Limit to first 20 Pokemon
+                const MAX_WISHLIST_SIZE = 20;
+                const limitedIds = wishlistPokemonIds.slice(0, MAX_WISHLIST_SIZE);
+                
+                // Update the displayed count
+                if (wishlistCount) {
+                    wishlistCount.textContent = limitedIds.length;
+                }
+
+                // Fetch data for each Pokemon in the wishlist
+                const pokemonPromises = limitedIds.map(id => 
+                    fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
+                        .then(response => response.json())
+                );
+
+                const pokemonData = await Promise.all(pokemonPromises);
+                
+                // Clear loading state
+                pokemonGrid.innerHTML = '';
+                
+                if (pokemonData.length === 0) {
+                    emptyMessage.style.display = 'block';
+                    return;
+                }
+                
+                // Add each Pokemon to the grid
+                pokemonData.forEach(pokemon => {
+                    const card = createPokemonCard(pokemon);
+                    pokemonGrid.appendChild(card);
+                });
+                
+                // Add event listeners for sorting
+                document.getElementById('sort-by-name').addEventListener('click', () => {
+                    sortPokemon('name');
+                });
+                
+                document.getElementById('sort-by-type').addEventListener('click', () => {
+                    sortPokemon('type');
+                });
+                
+                document.getElementById('shuffle').addEventListener('click', shufflePokemon);
+                
+            } catch (error) {
+                console.error('Error loading wishlist:', error);
+                pokemonGrid.innerHTML = `
+                    <div class="error-message">
+                        <p>Failed to load your wishlist. Please try again later.</p>
+                    </div>
+                `;
+            }
+        });
+
+        function createPokemonCard(pokemon) {
+            const { id, name, types, stats } = pokemon;
+            const pokemonId = String(id).padStart(3, '0');
+            const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+            
+            const card = document.createElement('div');
+            card.className = 'pokemon-card';
+            card.dataset.name = name;
+            card.dataset.type = types[0].type.name; // Primary type for sorting
+            
+            const typeBadges = types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join('');
+            
+            const hp = stats.find(stat => stat.stat.name === 'hp').base_stat;
+            const attack = stats.find(stat => stat.stat.name === 'attack').base_stat;
+            const defense = stats.find(stat => stat.stat.name === 'defense').base_stat;
+            
+            const maxStat = 255;
+            const hpPercent = (hp / maxStat) * 100;
+            const attackPercent = (attack / maxStat) * 100;
+            const defensePercent = (defense / maxStat) * 100;
+            
+            card.innerHTML = `
+                <div class="card-image">
+                    <img src="${imageUrl}" alt="${name}" loading="lazy">
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${name.charAt(0).toUpperCase() + name.slice(1)}</h3>
+                    <div class="card-types">
+                        ${typeBadges}
+                    </div>
+                    <div class="card-stats">
+                        <div class="stat">
+                            <span class="stat-name">HP</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${hpPercent}%; background-color: #4CAF50;"></div>
+                            </div>
+                            <span class="stat-value">${hp}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-name">ATK</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${attackPercent}%; background-color: #F44336;"></div>
+                            </div>
+                            <span class="stat-value">${attack}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-name">DEF</span>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${defensePercent}%; background-color: #2196F3;"></div>
+                            </div>
+                            <span class="stat-value">${defense}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn view-details" data-pokemon-id="${id}">View Details</button>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handlers
+            const viewDetailsBtn = card.querySelector('.view-details');
+            viewDetailsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showPokemonDetails(pokemon);
+            });
+            
+            card.addEventListener('click', () => {
+                showPokemonDetails(pokemon);
+            });
+            
+            return card;
+        }
+
+        function sortPokemon(sortBy) {
+            const grid = document.getElementById('pokemon-grid');
+            const cards = Array.from(grid.getElementsByClassName('pokemon-card'));
+            
+            cards.sort((a, b) => {
+                if (sortBy === 'name') {
+                    return a.dataset.name.localeCompare(b.dataset.name);
+                } else if (sortBy === 'type') {
+                    return a.dataset.type.localeCompare(b.dataset.type) || 
+                           a.dataset.name.localeCompare(b.dataset.name);
+                }
+                return 0;
+            });
+            
+            // Re-append cards in sorted order
+            cards.forEach(card => grid.appendChild(card));
+        }
+        
+        function shufflePokemon() {
+            const grid = document.getElementById('pokemon-grid');
+            const cards = Array.from(grid.getElementsByClassName('pokemon-card'));
+            
+            // Fisher-Yates shuffle algorithm
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                grid.appendChild(cards[j]);
+                if (i !== j) {
+                    grid.insertBefore(cards[j], cards[i]);
+                }
+            }
+        }
+
+        // Modal functionality
+        const modal = document.getElementById('pokemon-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalPokemonName = document.getElementById('modal-pokemon-name');
+
+        function showPokemonDetails(pokemon) {
+            const { id, name, height, weight, types, stats, moves } = pokemon;
+            const pokemonId = String(id).padStart(3, '0');
+            const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+            
+            const heightInMeters = height / 10;
+            const heightInFeet = (heightInMeters * 3.28084).toFixed(1);
+            
+            const weightInKg = (weight / 10).toFixed(1);
+            const weightInLbs = (weight / 4.53592).toFixed(1);
+            
+            const typeBadges = types.map(type => 
+                `<span class="type-badge type-${type.type.name}">${type.type.name}</span>`
+            ).join('');
+            
+            const statMap = {};
+            stats.forEach(stat => {
+                statMap[stat.stat.name] = stat.base_stat;
+            });
+            
+            const randomMoves = [];
+            const movesCopy = [...moves];
+            for (let i = 0; i < Math.min(5, movesCopy.length); i++) {
+                const randomIndex = Math.floor(Math.random() * movesCopy.length);
+                randomMoves.push(movesCopy[randomIndex].move.name);
+                movesCopy.splice(randomIndex, 1);
+            }
+            
+            modalPokemonName.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+            
+            modalContent.innerHTML = `
+                <div class="pokemon-details">
+                    <div class="pokemon-image">
+                        <img src="${imageUrl}" alt="${name}" loading="lazy">
+                    </div>
+                    
+                    <div class="pokemon-info">
+                        <div class="info-item">
+                            <div class="info-label">Pokédex #</div>
+                            <div class="info-value">#${pokemonId}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Type</div>
+                            <div class="info-value">${typeBadges}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Height</div>
+                            <div class="info-value">${heightInMeters} m (${heightInFeet}')</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Weight</div>
+                            <div class="info-value">${weightInKg} kg (${weightInLbs} lbs)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <h3 class="stats-title">Base Stats</h3>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">HP</span>
+                                <span class="stat-value">${statMap.hp}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.hp / 255) * 100}%; background-color: #4CAF50;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">Attack</span>
+                                <span class="stat-value">${statMap.attack}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.attack / 255) * 100}%; background-color: #F44336;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">Defense</span>
+                                <span class="stat-value">${statMap.defense}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.defense / 255) * 100}%; background-color: #2196F3;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">Sp. Atk</span>
+                                <span class="stat-value">${statMap['special-attack']}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap['special-attack'] / 255) * 100}%; background-color: #9C27B0;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">Sp. Def</span>
+                                <span class="stat-value">${statMap['special-defense']}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap['special-defense'] / 255) * 100}%; background-color: #009688;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-info">
+                                <span class="stat-name">Speed</span>
+                                <span class="stat-value">${statMap.speed}</span>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: ${(statMap.speed / 255) * 100}%; background-color: #FF9800;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="moves-container">
+                        <h3 class="moves-title">Moves</h3>
+                        <div class="moves-list">
+                            ${randomMoves.map(move => 
+                                `<span class="move-badge">${move.replace('-', ' ')}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('show')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
